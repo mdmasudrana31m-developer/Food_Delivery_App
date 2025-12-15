@@ -88,7 +88,7 @@ const MyOrderPage = () => {
       if (token && user?.id) {
         socket = ioClient("http://localhost:8000");
         socket.emit("register", { userId: user.id });
-        socket.on("orderUpdated", (order) => {
+        socket.on("orderUpdated", () => {
           // refresh the list so UI shows latest status
           fetchOrders();
         });
@@ -100,7 +100,9 @@ const MyOrderPage = () => {
     return () => {
       try {
         if (socket) socket.disconnect();
-      } catch (e) {}
+      } catch (e) {
+        console.log(e);
+      }
     };
   }, [user?.email, token]);
 

@@ -47,12 +47,13 @@ const UserMessages = () => {
             window.dispatchEvent(new Event("messagesRead"));
           } catch (evErr) {
             // ignore
+            console.log(evErr);
           }
           // refresh local messages to reflect status change
           await fetchMessages();
         }
       } catch (err) {
-        // ignore mark-read failures; fetchMessages already handled errors above
+        console.error(err);
       }
     };
 
@@ -68,7 +69,7 @@ const UserMessages = () => {
     const socket = ioClient("http://localhost:8000");
     socket.emit("register", { userId: user.id });
 
-    socket.on("messageReplied", async (msg) => {
+    socket.on("messageReplied", async () => {
       try {
         // refresh message list so reply appears immediately
         const res = await axios.get("http://localhost:8000/api/messages/my", {
@@ -86,7 +87,7 @@ const UserMessages = () => {
           try {
             window.dispatchEvent(new Event("messagesRead"));
           } catch (e) {
-            // ignore
+            console.log(e);
           }
         } catch (err) {
           // non-fatal: log and continue
