@@ -2,8 +2,27 @@ import Stripe from "stripe";
 import Order from "../model/orderModel.js";
 import { getIo } from "../socket.js";
 
-const stripeSecret = process.env.STRIPE_SECRET_KEY || "";
-const stripe = new Stripe(stripeSecret);
+let _stripe = null;
+let _stripeInitAttempted = false;
+
+function getStripe() {
+  if (_stripeInitAttempted && _stripe) return _stripe;
+  _stripeInitAttempted = true;
+  const key = process.env.STRIPE_SECRET_KEY;
+  if (!key) {
+    console.warn("[orderController] STRIPE_SECRET_KEY not set");
+    return null;
+  }
+  try {
+    _stripe = new Stripe(key);
+    console.log("[orderController] Stripe initialized");
+    return _stripe;
+  } catch (err) {
+    console.error("[orderController] Failed to initialize Stripe:", err);
+    _stripe = null;
+    return null;
+  }
+}
 
 export const createOrder = async (req, res) => {
   try {
@@ -39,7 +58,7 @@ export const createOrder = async (req, res) => {
 
     const shippingCost = 0;
     console.log("Order data:", {
-      user: req.user._id,
+      user: req.user?._id || null,
       firstName,
       lastName,
       phone,
@@ -57,6 +76,12 @@ export const createOrder = async (req, res) => {
     let newOrder;
 
     if (paymentMethod === "online") {
+      const stripe = getStripe();
+      if (!stripe) {
+        return res
+          .status(500)
+          .json({ message: "Payment provider not configured" });
+      }
       const session = await stripe.checkout.sessions.create({
         payment_method_types: ["card"],
         mode: "payment",
@@ -77,7 +102,7 @@ export const createOrder = async (req, res) => {
       });
 
       newOrder = new Order({
-        user: req.user._id,
+        user: req.user?._id || null,
         firstName,
         lastName,
         phone,
@@ -142,6 +167,13 @@ export const confirmPayment = async (req, res) => {
       return res.status(400).json({
         message: "SessionId required",
       });
+
+    const stripe = getStripe();
+    if (!stripe) {
+      return res
+        .status(500)
+        .json({ message: "Payment provider not configured" });
+    }
 
     const session = await stripe.checkout.sessions.retrieve(sessionId);
 
@@ -234,16 +266,15 @@ export const getOrderById = async (req, res) => {
 
     if (!order) return res.status(404).json({ message: "Order not found" });
 
-    if (!order.user.equals(req.user._id)) {
-      return res.status(403).json({
-        message: "Access Denied",
-      });
+    const isOrderOwner =
+      order.user && req.user && order.user.equals(req.user._id);
+    const isEmailMatch = req.query.email && order.email === req.query.email;
+
+    if (!isOrderOwner && !isEmailMatch) {
+      return res.status(403).json({ message: "Access Denied" });
     }
 
-    if (req.query.email && order.email !== req.query.email) {
-      return res.status(404).json({ message: "Access Denied" });
-    }
-    res.json(order);
+    return res.json(order);
   } catch (error) {
     res.status(500).json({
       message: "getOrderById Error",
@@ -258,14 +289,12 @@ export const updateOrder = async (req, res) => {
 
     if (!order) return res.status(404).json({ message: "Order not found" });
 
-    if (!order.user.equals(req.user._id)) {
-      return res.status(403).json({
-        message: "Access Denied",
-      });
-    }
+    const isOrderOwner =
+      order.user && req.user && order.user.equals(req.user._id);
+    const isEmailMatch = req.body.email && order.email === req.body.email;
 
-    if (req.body.email && order.email !== req.body.email) {
-      return res.status(404).json({ message: "Access Denied" });
+    if (!isOrderOwner && !isEmailMatch) {
+      return res.status(403).json({ message: "Access Denied" });
     }
 
     const updated = await Order.findByIdAndUpdate(req.params.id, req.body, {
@@ -273,10 +302,10 @@ export const updateOrder = async (req, res) => {
       runValidators: true,
     });
 
-    res.json(updated);
+    return res.json(updated);
   } catch (error) {
     res.status(500).json({
-      message: "getOrderById Error",
+      message: "updateOrder Error",
       error: error.message,
     });
   }
