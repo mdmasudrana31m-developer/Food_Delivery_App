@@ -2,10 +2,8 @@ import Stripe from "stripe";
 import Order from "../model/orderModel.js";
 import { getIo } from "../socket.js";
 
-const stripe = new Stripe(
-  "[REDACTED_STRIPE_KEY]" ||
-    ""
-);
+const stripeSecret = process.env.STRIPE_SECRET_KEY || "";
+const stripe = new Stripe(stripeSecret);
 
 export const createOrder = async (req, res) => {
   try {

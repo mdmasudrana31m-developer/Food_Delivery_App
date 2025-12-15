@@ -3,6 +3,7 @@
 .env.local
 .env.*
 config.env
+server/config/config.env
 
 # node modules
 node_modules/
