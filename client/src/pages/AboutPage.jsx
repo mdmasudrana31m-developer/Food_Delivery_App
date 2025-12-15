@@ -1,6 +1,5 @@
 import React, { useState } from "react";
 import { motion } from "framer-motion";
-import Navber from "../components/Navber";
 import { features, stats, teamMembers } from "../assets/assets/dummydata";
 import {
   FaFacebookF,
@@ -13,7 +12,6 @@ const AboutPage = () => {
   const [hoveredStat, setHoveredStat] = useState(null);
   return (
     <>
-      <Navber />
       <div className="min-h-screen bg-gradient-to-br from-[#1a120b] via-[#3c2a21] to-[#1a120b] text-amber-50 overflow-hidden relative">
         <div className="absolute inset-0 opacity-10 mix-blend-soft-light " />
         <motion.section

@@ -62,7 +62,7 @@ const List = () => {
           <div className={styles.tableWrapper}>
             <table className={styles.table}>
               <thead className={styles.thead}>
-                <tr>
+                <tr >
                   <th className={styles.th}>Image</th>
                   <th className={styles.th}>Name</th>
                   <th className={styles.th}>Category</th>

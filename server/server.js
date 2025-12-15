@@ -8,6 +8,8 @@ import { fileURLToPath } from "url";
 import itemRouter from "./router/itemRouter.js";
 import { cartItemRouter } from "./router/cartRoute.js";
 import orderRouter from "./router/orderRoute.js";
+import router from "./router/messageRouter.js";
+import { initSocket } from "./socket.js";
 
 const app = express();
 config({ path: "./config/config.env" });
@@ -43,7 +45,16 @@ app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 app.use("/api/item", itemRouter);
 app.use("/api/cart", cartItemRouter);
 app.use("/api/orders", orderRouter);
+app.use("/api/messages", router);
 
-app.listen(port, () => {
+const server = app.listen(port, () => {
   console.log(`Server is running on port http://localhost:${port}`);
 });
+
+// initialize socket.io with the running server
+try {
+  initSocket(server);
+  console.log("Socket.io initialized");
+} catch (err) {
+  console.error("Failed to initialize socket.io", err);
+}

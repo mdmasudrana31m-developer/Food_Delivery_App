@@ -5,6 +5,7 @@ import { FaMinus, FaPlus } from "react-icons/fa";
 import { Link } from "react-router-dom";
 import { useEffect } from "react";
 import axios from "axios";
+import { TbCurrencyTaka } from "react-icons/tb";
 
 const categories = [
   "Breakfast",
@@ -76,7 +77,7 @@ const OurHomeMenu = () => {
         </div>
 
         <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 ">
-          {displayItems.map((item, i) => {
+          {displayItems.map((item) => {
             const cartEntry = getCartEntry(item._id);
             const quantity = cartEntry?.quantity || 0;
 
@@ -104,8 +105,9 @@ const OurHomeMenu = () => {
 
                   <div className="mt-auto flex items-center gap-4 justify-between ">
                     <div className="bg-amber-100/10 backdrop-blur-sm px-3 py-1 rounded-2xl shadow-lg">
-                      <span className="text-xl font-bold text-amber-300 font-dancingscript">
-                        ${Number(item.price).toFixed(2)}
+                      <span className="flex items-center justify-center text-xl font-bold text-amber-300 font-dancingscript">
+                        <TbCurrencyTaka />
+                        {Number(item.price).toFixed(2)}
                       </span>
                     </div>
 

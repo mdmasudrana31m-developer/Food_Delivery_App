@@ -32,7 +32,7 @@ export const loginUser = async (req, res) => {
       });
     }
 
-    const token = createToken(user._id);
+    const token = createToken(user._id, user.email);
     res.json({
       success: true,
       message: "Login successfully",
@@ -48,9 +48,9 @@ export const loginUser = async (req, res) => {
   }
 };
 
-const createToken = (id) => {
+const createToken = (id, email) => {
   const secret = process.env.JWT_SECRET || "dev_secret";
-  return jwt.sign({ id }, secret, { expiresIn: "7d" });
+  return jwt.sign({ id, email }, secret, { expiresIn: "7d" });
 };
 
 export const registerUser = async (req, res) => {
@@ -98,7 +98,7 @@ export const registerUser = async (req, res) => {
 
     const user = await newUser.save();
 
-    const token = createToken(user._id);
+    const token = createToken(user._id, user.email);
     res.status(201).json({
       success: true,
       token,
@@ -108,6 +108,35 @@ export const registerUser = async (req, res) => {
     res.status(500).json({
       success: false,
       message: "Registration failed, please try again",
+    });
+  }
+};
+
+export const adminLogin = async (req, res) => {
+  try {
+    const { email, password } = req.body;
+
+    if (
+      email === process.env.ADMIN_EMAIL &&
+      password === process.env.ADMIN_PASSWORD
+    ) {
+      const secret = process.env.JWT_SECRET || "dev_secret";
+      const token = jwt.sign({ id: "admin", email }, secret, {
+        expiresIn: "7d",
+      });
+
+      res.json({ success: true, token });
+    } else {
+      res.json({
+        success: false,
+        message: "Invalid admin credentials",
+      });
+    }
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: "Admin login failed, please try again",
+      error,
     });
   }
 };

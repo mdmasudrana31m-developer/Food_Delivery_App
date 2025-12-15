@@ -1,5 +1,4 @@
 import React, { useContext } from "react";
-import Navber from "../components/Navber";
 import CartContext from "../CartContext/CartContext";
 import { Link } from "react-router-dom";
 import { FaMinus, FaPlus, FaTimes, FaTrash } from "react-icons/fa";
@@ -17,7 +16,6 @@ const Cart = () => {
 
   return (
     <>
-      <Navber />
       <div className="min-h-screen overflow-x-hidden py-16 px-4 sm:px-6 lg:px-8 bg-linear-to-br from-[#1a120b] via-[#2a1221] to-[#3e2b1d]">
         <div className="max-w-7xl mx-auto">
           <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold text-center mb-12 animate-fade-in-down">

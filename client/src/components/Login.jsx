@@ -42,6 +42,12 @@ const Login = ({ onLoginSuccess, onClose }) => {
           localStorage.setItem("token", token);
         }
 
+        // Persist basic user info so other pages (orders) can perform
+        // public lookups by email when needed.
+        if (res.data.user) {
+          localStorage.setItem("user", JSON.stringify(res.data.user));
+        }
+
         // optionally persist login form values if user requested
         formData.rememberMe
           ? localStorage.setItem("loginData", JSON.stringify(formData))
@@ -113,7 +119,6 @@ const Login = ({ onLoginSuccess, onClose }) => {
             onClick={toggleShowPassword}
             className="absolute right-3 top-1/2 transform -translate-y-1/2 text-amber-400"
           >
-            {" "}
             {showPassword ? <FaEyeSlash /> : <FaEye />}
           </button>
         </div>

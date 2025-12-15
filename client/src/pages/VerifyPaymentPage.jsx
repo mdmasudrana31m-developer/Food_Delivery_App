@@ -10,7 +10,7 @@ const VerifyPaymentPage = () => {
   const [statusMsg, setStatusMsg] = useState("Verifying Payment...");
   const [error, setError] = useState(null);
 
-  const token = localStorage.getItem("authToken");
+  const token = localStorage.getItem("token");
 
   useEffect(() => {
     const authHeaders = token ? { Authorization: `Bearer ${token}` } : {};

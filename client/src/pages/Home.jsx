@@ -8,11 +8,10 @@ import OurHomeMenu from "../components/OurHomeMenu";
 const Home = () => {
   return (
     <>
-      <Navber />
-      <Banner/>
-      <SpecialOffer/>
-      <AboutHome/>
-      <OurHomeMenu/>
+      <Banner />
+      <SpecialOffer />
+      <AboutHome />
+      <OurHomeMenu />
     </>
   );
 };

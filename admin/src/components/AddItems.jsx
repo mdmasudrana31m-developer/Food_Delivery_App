@@ -97,7 +97,7 @@ const AddItems = () => {
                   />
                 ) : (
                   <div className="text-center p-4">
-                    <FiUpload className={styles.uploadText} />
+                    <FiUpload className='text-5xl  mx-auto text-amber-400' />
                     <p className={styles.uploadText}>
                       Click to upload product image
                     </p>
@@ -140,7 +140,7 @@ const AddItems = () => {
                   value={formData.description}
                   onChange={handleInputChange}
                   placeholder="Enter Product Description"
-                  className={styles.inputField + "h-32 sm:h-40"}
+                  className={styles.inputField + "h-32 sm:h-40 text-amber-100"}
                   required
                 ></textarea>
               </div>
@@ -155,7 +155,7 @@ const AddItems = () => {
                     name="category"
                     value={formData.category}
                     onChange={handleInputChange}
-                    className={styles.inputField}
+                    className={`${styles.inputField}`}
                     required
                   >
                     <option value="">Select Category</option>
@@ -173,17 +173,14 @@ const AddItems = () => {
                     Price (<FaBangladeshiTakaSign size={15} />)
                   </label>
                   <div className={styles.relativeInput}>
-                    <FaBangladeshiTakaSign
-                      size={16}
-                      className={styles.rupeeIcon}
-                    />
+                   
 
                     <input
                       type="number"
                       name="price"
                       value={formData.price}
                       onChange={handleInputChange}
-                      className={styles.inputField + "pl-10 sm:pl-12"}
+                      className={styles.inputField + "pl-10 sm:pl-12  text-amber-200"}
                       placeholder="Enter Price"
                       min="0"
                       step="0.01"
@@ -232,7 +229,7 @@ const AddItems = () => {
                       onClick={handleHeart}
                       className="text-2xl sm:text-3xl text-shadow-lime-400 hover:text-amber-300 transition-colors animate-pulse"
                     >
-                      <FiHeart />
+                      <FiHeart className="text-red-600"/>
                     </button>
 
                     <input
@@ -240,7 +237,7 @@ const AddItems = () => {
                       name="hearts"
                       value={formData.hearts}
                       onChange={handleInputChange}
-                      className={styles.inputField + "pl-10 sm:pl-12"}
+                      className={styles.inputField + "pl-10 sm:pl-12  text-amber-200"}
                       placeholder="Enter Likes"
                       min="0"
                       required

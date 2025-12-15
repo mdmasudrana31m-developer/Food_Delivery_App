@@ -12,6 +12,7 @@ import { HiMinus, HiPlus } from "react-icons/hi";
 import FloatingParticle from "./FloatingParticle";
 import { useEffect } from "react";
 import axios from "axios";
+import { TbCurrencyTaka } from "react-icons/tb";
 
 const SpecialOffer = () => {
   const { addToCart, cartItems, updateQuantity, removeFromCart } =
@@ -48,7 +49,7 @@ const SpecialOffer = () => {
         {/* product cart */}
 
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-          {displayList.map((item, index) => {
+          {displayList.map((item) => {
             // Handle both cases: when item is stored directly and when it's nested
             const cartItem = cartItems.find((ci) => {
               const ciItemId = ci.item?._id || ci.item?.id || ci._id;
@@ -93,7 +94,8 @@ const SpecialOffer = () => {
                   </p>
 
                   <div className="flex items-center justify-between gap-4">
-                    <span className="text-2xl font-bold text-amber-400 flex-1">
+                    <span className="flex items-center justify-center text-2xl font-bold text-amber-400 flex-1">
+                      <TbCurrencyTaka />
                       {Number(item.price).toFixed(2)}
                     </span>
 

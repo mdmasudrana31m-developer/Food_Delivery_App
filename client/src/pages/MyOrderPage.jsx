@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
-import Navber from "../components/Navber";
 import { Link } from "react-router-dom";
+import { TbCurrencyTaka } from "react-icons/tb";
+
 import {
   FiArrowLeft,
   FiCheckCircle,
@@ -10,63 +11,97 @@ import {
   FiUser,
 } from "react-icons/fi";
 import axios from "axios";
+import { io as ioClient } from "socket.io-client";
 
 const MyOrderPage = () => {
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const token = localStorage.getItem("authToken");
+  // token is stored under `token` by the login flow
+  const token = localStorage.getItem("token");
 
+  // Login does not persist a `user` object by default in this app,
+  // so `user` may be null. When available, we use email for public lookup.
   const user = JSON.parse(localStorage.getItem("user"));
 
+  const fetchOrders = async () => {
+    setLoading(true); // ✅ FIXED
+    try {
+      // Build request config: include Authorization header if token present
+      // and include email param only if we have a stored user email.
+      const config = {
+        headers: {},
+      };
+
+      if (token) config.headers.Authorization = `Bearer ${token}`;
+      if (user?.email) config.params = { email: user.email };
+
+      const response = await axios.get(
+        "http://localhost:8000/api/orders",
+        config
+      );
+
+      const formattedOrders = (
+        Array.isArray(response.data) ? response.data : []
+      ).map((order) => ({
+        ...order,
+        items:
+          order.items?.map((entry) => ({
+            _id: entry._id,
+            item: {
+              ...entry.item,
+              imageUrl: entry.item?.imageUrl || "", // ✅ PREVENT undefined
+            },
+            quantity: entry.quantity,
+          })) || [],
+        createdAt: new Date(order.createdAt).toLocaleString("en-IN", {
+          year: "numeric",
+          month: "long",
+          day: "numeric",
+          hour: "2-digit",
+          minute: "2-digit",
+        }),
+        paymentStatus: order.paymentStatus?.toLowerCase() || "pending",
+      }));
+
+      setOrders(formattedOrders);
+      setError(null);
+    } catch (err) {
+      console.error("Error fetching orders:", err);
+      setError(
+        err.response?.data?.message ||
+          "Failed to load orders.. Please try again later"
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Fetch orders when we either have a saved user email (public lookup)
+  // or when we have a valid token (authenticated lookup).
   useEffect(() => {
-    const fetchOrders = async () => {
-      setLoading(true); // ✅ FIXED
-      try {
-        const response = await axios.get("http://localhost:8000/api/orders", {
-          params: { email: user?.email },
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
+    if (user?.email || token) fetchOrders();
+
+    // Real-time: listen for order updates for this user
+    let socket;
+    try {
+      if (token && user?.id) {
+        socket = ioClient("http://localhost:8000");
+        socket.emit("register", { userId: user.id });
+        socket.on("orderUpdated", (order) => {
+          // refresh the list so UI shows latest status
+          fetchOrders();
         });
-
-        const formattedOrders = (
-          Array.isArray(response.data) ? response.data : []
-        ).map((order) => ({
-          ...order,
-          items:
-            order.items?.map((entry) => ({
-              _id: entry._id,
-              item: {
-                ...entry.item,
-                imageUrl: entry.item?.imageUrl || "", // ✅ PREVENT undefined
-              },
-              quantity: entry.quantity,
-            })) || [],
-          createdAt: new Date(order.createdAt).toLocaleString("en-IN", {
-            year: "numeric",
-            month: "long",
-            day: "numeric",
-            hour: "2-digit",
-            minute: "2-digit",
-          }),
-          paymentStatus: order.paymentStatus?.toLowerCase() || "pending",
-        }));
-
-        setOrders(formattedOrders);
-        setError(null);
-      } catch (err) {
-        console.error("Error fetching orders:", err);
-        setError(
-          err.response?.data?.message ||
-            "Failed to load orders.. Please try again later"
-        );
-      } finally {
-        setLoading(false);
       }
-    };
+    } catch (err) {
+      console.error("socket setup failed in MyOrderPage", err);
+    }
 
-    if (user?.email) fetchOrders();
+    return () => {
+      try {
+        if (socket) socket.disconnect();
+      } catch (e) {}
+    };
   }, [user?.email, token]);
 
   const statusStyles = {
@@ -148,7 +183,6 @@ const MyOrderPage = () => {
 
   return (
     <>
-      <Navber />
       <div className="min-h-screen bg-gradient-to-br from-[#1a120b] via-[#2a1e14] to-[#3e2b1d] py-12 px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-7xl">
           <div className="flex justify-between items-center mb-8">
@@ -249,11 +283,21 @@ const MyOrderPage = () => {
                                 key={`${order._id}-${index}`}
                                 className="flex items-center gap-3 p-2 bg-[#3a2b2b]/50 rounded-lg"
                               >
-                                <img
-                                  src={`http://localhost:8000/${item.item.imageUrl}`}
-                                  alt={item.item.name}
-                                  className="w-10 h-10 object-cover rounded-lg"
-                                />
+                                {(() => {
+                                  const raw = item.item?.imageUrl || "";
+                                  const src = raw
+                                    ? raw.startsWith("http")
+                                      ? raw
+                                      : `http://localhost:8000${raw}`
+                                    : "";
+                                  return (
+                                    <img
+                                      src={src}
+                                      alt={item.item?.name || "item"}
+                                      className="w-10 h-10 object-cover rounded-lg"
+                                    />
+                                  );
+                                })()}
                               </div>
                             ))}
                           </div>
@@ -263,8 +307,8 @@ const MyOrderPage = () => {
                           {totalItems}
                         </td>
 
-                        <td className="p-4 text-amber-100/80">
-                          ${totalPrice.toFixed(2)}
+                        <td className="p-4 text-amber-100/80 flex items-center gap-1">
+                          <TbCurrencyTaka /> {totalPrice.toFixed(2)}
                         </td>
 
                         <td className="p-4">

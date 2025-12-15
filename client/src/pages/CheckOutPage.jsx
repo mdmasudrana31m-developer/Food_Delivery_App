@@ -1,5 +1,4 @@
 import React from "react";
-import Navber from "../components/Navber";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { FaArrowLeft, FaLock } from "react-icons/fa";
 import { useContext, useMemo } from "react";
@@ -117,7 +116,6 @@ const CheckOutPage = () => {
   };
   return (
     <>
-      <Navber />
       <div className="min-h-screen bg-linear-to-b from-[#1a1212] to-[#2a1e1e] text-white py-16 px-4">
         <div className="mx-auto max-w-4xl">
           <Link

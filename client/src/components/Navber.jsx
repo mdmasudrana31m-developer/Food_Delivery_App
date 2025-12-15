@@ -1,8 +1,10 @@
 import React, { useContext, useEffect, useState } from "react";
+import axios from "axios";
+import { io as ioClient } from "socket.io-client";
 import { GiForkKnifeSpoon } from "react-icons/gi";
 import { GiChefToque } from "react-icons/gi";
+import { LuMessageSquareMore } from "react-icons/lu";
 import {
-  FiBarChart,
   FiBook,
   FiHome,
   FiKey,
@@ -29,10 +31,66 @@ const Navber = () => {
     Boolean(localStorage.getItem("loginData"))
   );
 
+  const [msgCount, setMsgCount] = useState(0);
+
   useEffect(() => {
     setShowLoginModel(location.pathname === "/login");
     setIsAuthenticated(Boolean(localStorage.getItem("loginData")));
   }, [location.pathname]);
+
+  useEffect(() => {
+    let mounted = true;
+    const fetchCount = async () => {
+      if (!localStorage.getItem("token")) return;
+      try {
+        const token = localStorage.getItem("token");
+        const res = await axios.get(
+          "http://localhost:8000/api/messages/count",
+          {
+            headers: { Authorization: `Bearer ${token}` },
+          }
+        );
+        if (!mounted) return;
+        setMsgCount(res.data?.count || 0);
+      } catch (err) {
+        // ignore silently; user may be unauthenticated
+      }
+    };
+
+    fetchCount();
+    const id = setInterval(fetchCount, 10000);
+    return () => {
+      mounted = false;
+      clearInterval(id);
+    };
+  }, [isAuthenticated]);
+
+  // Real-time socket connection for user: listen for messageReplied and messagesMarkedRead
+  useEffect(() => {
+    if (!localStorage.getItem("token")) return;
+    const socket = ioClient("http://localhost:8000");
+    const user = JSON.parse(localStorage.getItem("user") || "null");
+    if (user?.id) socket.emit("register", { userId: user.id });
+
+    socket.on("messageReplied", (msg) => {
+      setMsgCount((c) => c + 1);
+    });
+
+    socket.on("messagesMarkedRead", () => {
+      setMsgCount(0);
+    });
+
+    return () => {
+      socket.disconnect();
+    };
+  }, []);
+
+  // Listen for manual messagesRead events (dispatched when user marks replies read)
+  useEffect(() => {
+    const handler = () => setMsgCount(0);
+    window.addEventListener("messagesRead", handler);
+    return () => window.removeEventListener("messagesRead", handler);
+  }, []);
 
   const renderDesktopAuthButton = () => {
     return isAuthenticated ? (
@@ -77,8 +135,16 @@ const Navber = () => {
     );
   };
   const handleLogout = () => {
-    localStorage.removeItem("loginData");
+    // Clear auth artifacts and redirect to home
+    try {
+      localStorage.removeItem("loginData");
+      localStorage.removeItem("token");
+      localStorage.removeItem("user");
+    } catch (e) {
+      // ignore
+    }
     setIsAuthenticated(false);
+    navigate("/");
   };
 
   const navLinks = [
@@ -149,13 +215,29 @@ const Navber = () => {
                 </span>
 
                 <span className="ml-3 text-amber-100 group-hover:text-amber-300 relative">
-                  {links.name}{" "}
+                  {links.name}
                   <span className="absolute -bottom-1 left-0 w-0 h-[2.7px] bg-amber-400 transition-all group-hover:w-full" />
                 </span>
               </NavLink>
             ))}
 
-            <div className="flex items-center space-x-2 md:space-x-3 lg:space-x-4 ml-3 md:ml-3 lg:m-6 mr-2 md:mr-3 lg:mr-4">
+            {isAuthenticated && (
+              <div className="flex items-center  ">
+                <NavLink
+                  to="/message"
+                  className="p-2  text-amber-100 rounded-xl transition-all relative border-2 border-amber-900/30 hover:border-amber-600/50 group hover:bg-amber-900/20 "
+                >
+                  <LuMessageSquareMore className="text-base md:text-lg lg:text-2xl" />
+                  {msgCount > 0 && (
+                    <span className="absolute -top-2 -right-2 bg-red-500 text-white text-xs w-5 h-5 rounded-full flex items-center justify-center">
+                      {msgCount}
+                    </span>
+                  )}
+                </NavLink>
+              </div>
+            )}
+
+            <div className="flex items-center space-x-2 md:space-x-3 lg:space-x-4 ml-3 md:ml-3  mr-2 md:mr-3 ">
               <NavLink
                 to="/cart"
                 className="p-2 md:p-2.0 lg:p-3 text-amber-100 rounded-xl transition-all relative border-2 border-amber-900/30 hover:border-amber-600/50 group hover:bg-amber-900/20 "
@@ -226,6 +308,17 @@ const Navber = () => {
                   </span>
                 )}
               </NavLink>
+
+              {isAuthenticated && (
+                <div className="pt-4 border-t-2 border-amber-900/30 space-y-2 ">
+                  <NavLink
+                    to="/message"
+                    className="w-full px-4 py-3 text-center text-amber-100 rounded-xl border-2 border-amber-900/30 hover:border-amber-600/50 items-center justify-center space-x-2 text-sm"
+                  >
+                    <LuMessageSquareMore className="text-lg" />
+                  </NavLink>
+                </div>
+              )}
               {renderMobileAuthButton()}
             </div>
           </div>
@@ -233,7 +326,7 @@ const Navber = () => {
       )}
 
       {showLoginModel && (
-        <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
+        <div className="fixed inset-0 bg-amber-700 flex items-center justify-center z-50 p-4">
           <div className="bg-gradient-to-br from-[#2D1B0E] to-[#4a372a] rounded-xl p-6 w-full max-w-[480px] relative border-4 border-amber-700/30 shadow-[0_0_30px] shadow-amber-500/30">
             <button
               onClick={() => navigate("/")}

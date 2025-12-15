@@ -1,5 +1,6 @@
 import Stripe from "stripe";
 import Order from "../model/orderModel.js";
+import { getIo } from "../socket.js";
 
 const stripe = new Stripe(
   "[REDACTED_STRIPE_KEY]" ||
@@ -211,6 +212,16 @@ export const updateAnyOrder = async (req, res) => {
     if (!updated) {
       return res.status(404).json({ message: "Order not found" });
     }
+    // Emit real-time update to the specific user who owns this order
+    try {
+      const io = getIo();
+      if (io && updated && updated.user) {
+        io.to(`user_${updated.user}`).emit("orderUpdated", updated);
+      }
+    } catch (emitErr) {
+      console.error("Failed to emit orderUpdated", emitErr);
+    }
+
     res.json(updated);
   } catch (error) {
     res

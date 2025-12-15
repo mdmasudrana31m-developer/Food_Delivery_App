@@ -6,6 +6,9 @@ import {
   statusStyles,
   tableClasses,
 } from "../assets/dummyadmin";
+import { TbCurrencyTaka } from "react-icons/tb";
+import { MdOutlinePhone } from "react-icons/md";
+import { CiMail } from "react-icons/ci";
 import axios from "axios";
 import { FiBox, FiUser } from "react-icons/fi";
 
@@ -83,9 +86,13 @@ const Order = () => {
 
   const handleStatusChange = async (orderId, newStatus) => {
     try {
-      await axios.put(`http://localhost:8000/api/orders/getall/${orderId}`, {
-        status: newStatus,
-      });
+      await axios.put(
+        `http://localhost:8000/api/orders/getall/${orderId}`,
+        { status: newStatus },
+        {
+          headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
+        }
+      );
 
       setOrders(
         orders.map((o) => (o._id === orderId ? { ...o, status: newStatus } : o))
@@ -181,19 +188,22 @@ const Order = () => {
                       </td>
                       <td className={tableClasses.cellBase}>
                         <div className="flex items-center gap-2">
-                          <FiUser className="text-amber-400" />
                           <div>
-                            <p className="text-amber-100">
+                            <p className="text-amber-100 flex items-center gap-1">
+                              <FiUser />
+
                               {order.user?.name ||
                                 `${order.firstName || ""} ${
                                   order.lastName || ""
                                 }`}
                             </p>
 
-                            <p className="text-sm text-amber-400/60">
+                            <p className="text-sm text-amber-400/60 flex items-center gap-1">
+                              <MdOutlinePhone />
                               {order.user?.phone || order.phone}
                             </p>
-                            <p className="text-sm text-amber-400/60">
+                            <p className="text-sm text-amber-400/60 flex items-center gap-1">
+                              <CiMail />
                               {order.user?.email || order.email}
                             </p>
                           </div>
@@ -234,7 +244,7 @@ const Order = () => {
                                     <span>
                                       {(Number(product.price) || 0).toFixed(2)}
                                     </span>
-                                    <span>&dot;</span>
+                                    <span>'</span>
                                     <span>{Number(itm.quantity) || 0}</span>
                                   </div>
                                 </div>
@@ -255,10 +265,10 @@ const Order = () => {
 
                       <td
                         className={
-                          tableClasses.cellBase + "text-amber-300 text-lg"
+                          "text-amber-300 text-lg flex items-center justify-center mt-[40%]"
                         }
                       >
-                        {totalPrice.toFixed(2)}
+                        <TbCurrencyTaka /> {totalPrice.toFixed(2)}
                       </td>
 
                       <td className={tableClasses.cellBase}>
@@ -284,20 +294,19 @@ const Order = () => {
                           </span>
 
                           <select
-                            value={order.value}
+                            value={order.status}
                             onChange={(e) =>
                               handleStatusChange(order._id, e.target.value)
                             }
                             className={`px-4 py-2 rounded-lg ${stat.bg} ${stat.color} border border-amber-500/20 text-sm cursor-pointer`}
                           >
-                            {" "}
                             {Object.entries(statusStyles)
                               .filter(([k]) => k !== "succeeded")
                               .map(([Key, sty]) => (
                                 <option
                                   value={Key}
                                   key={Key}
-                                  className={`${sty.bg} ${sty.color}`}
+                                  className={` ${sty.color}  bg-blue-950`}
                                 >
                                   {sty.label}
                                 </option>

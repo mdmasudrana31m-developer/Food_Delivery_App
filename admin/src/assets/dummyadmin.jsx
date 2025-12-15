@@ -24,7 +24,7 @@ export const styles = {
   tableWrapper: "overflow-x-auto",
   table: "w-full",
   thead: "bg-[#3a2b2b]/50",
-  th: "p-4 text-left text-amber-400",
+  th: "p-4 text-left text-amber-400 ",
   thCenter: "p-4 text-center text-amber-400",
   tr: "border-b border-amber-500/20 hover:bg-[#3a2b2b]/30 transition-colors",
   imgCell: "p-4",

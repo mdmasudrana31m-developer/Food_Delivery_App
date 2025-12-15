@@ -1,5 +1,4 @@
 import React, { useState } from "react";
-import Navber from "../components/Navber";
 import toast, { Toaster } from "react-hot-toast";
 import {
   FiArrowRight,
@@ -30,7 +29,6 @@ const ContactPage = () => {
 
   return (
     <>
-      <Navber />
 
       <div className="min-h-screen bg-gradient-to-r from-orange-900 to-gray-900 animate-gradient-x py-12 sm:py-16 md:py-20 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
         <Toaster
